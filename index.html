@@ -1,1 +1,408 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atelier Employee Ledger</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body { margin: 0; padding: 14px; background: #0b111a; color: #e2e8f0; }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  .card { background: #131c2b; border: 1px solid #233044; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.35); }
+  .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+  .title-box { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 44px; height: 44px; background: linear-gradient(135deg,#d97706,#b45309); border-radius: 11px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 20px; color: #fff; flex-shrink: 0; }
+  h1 { margin: 0; font-size: 18px; color: #fff; letter-spacing: 0.3px; }
+  .sub { font-size: 12px; color: #94a3b8; margin-top: 3px; }
+  .btn { padding: 8px 13px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #e2e8f0; cursor: pointer; font-size: 13px; font-weight: 600; transition: 0.15s; }
+  .btn:hover { opacity: 0.9; }
+  .btn-orange { background: #d97706; border-color: #d97706; color: #fff; }
+  .btn-red { background: #7f1d1d; border-color: #991b1b; color: #fecaca; }
+  .tabs { display: flex; gap: 8px; margin-top: 12px; overflow-x: auto; padding-bottom: 4px; }
+  .tab { padding: 8px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #cbd5e1; cursor: pointer; font-size: 13px; white-space: nowrap; }
+  .tab.active { background: #d97706; color: #fff; border-color: #d97706; font-weight: bold; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .stat-card { background: #131c2b; border: 1px solid #233044; border-radius: 12px; padding: 14px; }
+  .stat-label { font-size: 12px; color: #94a3b8; }
+  .stat-val { font-size: 20px; font-weight: bold; margin-top: 6px; color: #f8fafc; }
+  .orange-text { color: #f59e0b; }
+  .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 8px; margin-top: 10px; }
+  input, select { padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #0b111a; color: #fff; font-size: 13px; width: 100%; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  th, td { padding: 10px 8px; text-align: center; border-bottom: 1px dashed #233044; font-size: 13px; }
+  th { background: #172233; color: #cbd5e1; }
+  .status { font-size: 12px; color: #10b981; text-align: right; margin-top: 4px; }
+  .flex-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .table-scroll { overflow-x: auto; }
+  .pin-overlay { position: fixed; inset: 0; background: #070b12; display: flex; align-items: center; justify-content: center; z-index: 9999; }
+  .pin-box { background: #131c2b; border: 1px solid #233044; padding: 26px; border-radius: 16px; text-align: center; width: 300px; }
+  .pin-box input { text-align: center; font-size: 22px; letter-spacing: 6px; margin: 14px 0; }
+  @media print {
+    body { background: #fff; color: #000; padding: 0; }
+    .card { box-shadow: none; border: 1px solid #999; background: #fff; color: #000; }
+    .no-print, .tabs, .form-row, .btn, .pin-overlay { display: none !important; }
+    th, td { color: #000; border-color: #999; }
+    th { background: #ddd; }
+  }
+</style>
+</head>
+<body>
 
+<!-- PIN লক স্ক্রিন -->
+<div class="pin-overlay no-print" id="pinOverlay">
+  <div class="pin-box">
+    <div class="logo" style="margin: 0 auto 10px;">ণ</div>
+    <h2 style="margin:0; color:#fff;">Atelier Ledger</h2>
+    <div class="sub">প্রবেশ করতে ৪-ডিজিটের PIN দিন (ডিফল্ট: 1234)</div>
+    <input type="password" id="pinInput" maxlength="4" placeholder="••••" />
+    <button class="btn btn-orange" style="width:100%;" onclick="checkPin()">আনলক করুন</button>
+    <div id="pinErr" style="color:#f87171; font-size:12px; margin-top:8px;"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="card">
+    <div class="header">
+      <div class="title-box">
+        <div class="logo">ণ</div>
+        <div>
+          <h1>Atelier Employee Ledger</h1>
+          <div class="sub">দোকানের কাজের দিনলিপি খাতা — Date, Products Quantity, Wood, Board, Amount (tk)</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;" class="no-print">
+        <button class="btn" onclick="exportCSV()">CSV Export</button>
+        <button class="btn" onclick="window.print()">Print / PDF</button>
+        <button class="btn btn-red" onclick="clearCurrent()">Clear Sheet</button>
+      </div>
+    </div>
+    <div class="status" id="syncStatus">⏳ Google Sheet Synced</div>
+    <div class="tabs" id="empTabs"></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-label">Products Quantity</div>
+      <div class="stat-val orange-text" id="sumQty">0 pcs</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Wood (মোট)</div>
+      <div class="stat-val orange-text" id="sumWood">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Board (মোট)</div>
+      <div class="stat-val orange-text" id="sumBoard">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Amount (tk)</div>
+      <div class="stat-val" id="sumAmount">0 tk</div>
+    </div>
+  </div>
+
+  <div class="card flex-between" id="renameCard">
+    <div>
+      <div class="sub">ACTIVE EMPLOYEE SHEET</div>
+      <h2 style="margin:4px 0 0 0; color:#fff; font-size:18px;" id="activeEmpTitle">Arshad</h2>
+    </div>
+    <div style="display:flex; gap:6px;" class="no-print" id="renameBox">
+      <input type="text" id="renameInput" style="width:150px;" />
+      <button class="btn btn-orange" onclick="renameEmployee()">নাম সেভ</button>
+    </div>
+  </div>
+
+  <div class="card no-print">
+    <div style="color:#f59e0b; font-weight:bold; margin-bottom:6px;" id="formTitle">নতুন হিসাব এন্ট্রি করুন</div>
+    <div class="form-row">
+      <input type="text" id="inDate" placeholder="Date (16/12/2026)" />
+      <input type="text" id="inQty" placeholder="Products Quantity (2)" />
+      <input type="number" id="inWood" placeholder="Wood (5)" />
+      <input type="number" id="inBoard" placeholder="Board (3)" />
+      <input type="number" id="inAmount" placeholder="Amount tk (5500)" />
+      <button class="btn btn-orange" id="submitBtn" onclick="submitEntry()">+ Add Entry</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="flex-between">
+      <strong id="tableTitle" style="color:#fff;">Arshad • Ledger Sheet</strong>
+      <div style="display:flex; gap:8px; align-items:center;" class="no-print">
+        <input type="month" id="monthFilter" onchange="renderAll()" style="width:150px;" title="মাস অনুযায়ী ফিল্টার" />
+        <span class="sub" id="recordCount">0 records</span>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Employee</th>
+            <th>Products Quantity</th>
+            <th>Wood</th>
+            <th>Board</th>
+            <th>Amount (tk)</th>
+            <th class="no-print">Action</th>
+          </tr>
+        </thead>
+        <tbody id="ledgerBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 👇 আপনার Google Apps Script Web App URL এখানে বসানো হয়েছে
+  const GAS_URL = "https://script.google.com/macros/s/AKfycbwVVIUVFJVyoF4Ci9lgYQVhuRy1NagEEPp9uX-ueQXL4Nr15c25IwgZPyYCIBPTZE8sTA/exec";
+
+  let currentEmpIndex = 1;
+  let employees = [];
+  let allRows = [];
+  let editingRowNum = null;
+
+  const today = new Date();
+  const todayStr = `${String(today.getDate()).padStart(2,'0')}/${String(today.getMonth()+1).padStart(2,'0')}/${today.getFullYear()}`;
+  document.getElementById("inDate").value = todayStr;
+
+  function checkPin() {
+    const savedPin = localStorage.getItem("atelier_pin") || "1234";
+    const val = document.getElementById("pinInput").value.trim();
+    if (val === savedPin) {
+      document.getElementById("pinOverlay").style.display = "none";
+      loadData();
+    } else {
+      document.getElementById("pinErr").textContent = "ভুল PIN! আবার চেষ্টা করুন।";
+    }
+  }
+
+  function loadData() {
+    document.getElementById("syncStatus").textContent = "⏳ Google Sheet থেকে লোড হচ্ছে...";
+    fetch(GAS_URL + "?t=" + Date.now())
+      .then(res => res.json())
+      .then(data => {
+        employees = data.employees || [];
+        allRows = data.rows || [];
+        document.getElementById("syncStatus").textContent = "🟢 Google Sheet Synced (লাইভ)";
+        renderAll();
+      })
+      .catch(err => {
+        document.getElementById("syncStatus").textContent = "❌ সিঙ্ক সমস্যা: " + err.message;
+      });
+  }
+
+  function postAction(payload) {
+    return fetch(GAS_URL, {
+      method: "POST",
+      body: JSON.stringify(payload)
+    })
+    .then(res => res.json())
+    .then(data => {
+      employees = data.employees || [];
+      allRows = data.rows || [];
+      renderAll();
+    });
+  }
+
+  function getCurrentEmpName() {
+    const emp = employees.find(e => e.index === currentEmpIndex);
+    return emp ? emp.name : "";
+  }
+
+  function parseQty(q) {
+    const n = parseFloat(String(q));
+    return isNaN(n) ? 0 : n;
+  }
+
+  function renderTabs() {
+    const box = document.getElementById("empTabs");
+    box.innerHTML = "";
+
+    const allBtn = document.createElement("button");
+    allBtn.className = "tab" + (currentEmpIndex === 0 ? " active" : "");
+    allBtn.textContent = `All / Summary (${allRows.length})`;
+    allBtn.onclick = () => { currentEmpIndex = 0; resetForm(); renderAll(); };
+    box.appendChild(allBtn);
+
+    employees.forEach(emp => {
+      const btn = document.createElement("button");
+      btn.className = "tab" + (currentEmpIndex === emp.index ? " active" : "");
+      const cnt = allRows.filter(r => r.employee === emp.name).length;
+      btn.textContent = `${emp.index}. ${emp.name} (${cnt})`;
+      btn.onclick = () => { currentEmpIndex = emp.index; resetForm(); renderAll(); };
+      box.appendChild(btn);
+    });
+  }
+
+  function renderAll() {
+    renderTabs();
+    const isAll = currentEmpIndex === 0;
+    const empName = getCurrentEmpName();
+
+    document.getElementById("renameCard").style.display = isAll ? "none" : "flex";
+    document.getElementById("formTitle").textContent = editingRowNum
+      ? `হিসাব এডিট করুন (Row #${editingRowNum})`
+      : (isAll ? "নতুন হিসাব এন্ট্রি করুন" : `নতুন হিসাব এন্ট্রি করুন (${empName})`);
+
+    document.getElementById("tableTitle").textContent = isAll
+      ? "All Employees • Ledger Sheet"
+      : `${empName} • Ledger Sheet`;
+
+    if (!isAll) {
+      document.getElementById("activeEmpTitle").textContent = empName;
+      document.getElementById("renameInput").value = empName;
+    }
+
+    const monthVal = document.getElementById("monthFilter").value;
+    let filtered = isAll ? [...allRows] : allRows.filter(r => r.employee === empName);
+
+    if (monthVal) {
+      filtered = filtered.filter(r => {
+        const parts = r.date.split("/");
+        if (parts.length === 3) {
+          const ym = `${parts[2]}-${parts[1].padStart(2,'0')}`;
+          return ym === monthVal;
+        }
+        return true;
+      });
+    }
+
+    document.getElementById("recordCount").textContent = `${filtered.length} records`;
+
+    let tQty = 0, tWood = 0, tBoard = 0, tAmt = 0;
+    filtered.forEach(r => {
+      tQty += parseQty(r.qty);
+      tWood += Number(r.wood) || 0;
+      tBoard += Number(r.board) || 0;
+      tAmt += Number(r.amount) || 0;
+    });
+
+    document.getElementById("sumQty").textContent = tQty + " pcs";
+    document.getElementById("sumWood").textContent = tWood;
+    document.getElementById("sumBoard").textContent = tBoard;
+    document.getElementById("sumAmount").textContent = tAmt.toLocaleString() + " tk";
+
+    const tbody = document.getElementById("ledgerBody");
+    tbody.innerHTML = "";
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" style="color:#64748b;">কোনো হিসাব নেই</td></tr>`;
+    } else {
+      filtered.forEach(r => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${r.date}</td>
+          <td>${r.employee}</td>
+          <td>${r.qty}</td>
+          <td>${r.wood}</td>
+          <td>${r.board}</td>
+          <td>${Number(r.amount).toLocaleString()} tk</td>
+          <td class="no-print">
+            <button class="btn" onclick="startEdit(${r.rowNum})">Edit</button>
+            <button class="btn btn-red" onclick="deleteRow(${r.rowNum})">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const trTot = document.createElement("tr");
+      trTot.style.fontWeight = "bold";
+      trTot.innerHTML = `
+        <td style="color:#f59e0b;">Total</td>
+        <td>${isAll ? 'All' : empName}</td>
+        <td>${tQty} pcs</td>
+        <td>${tWood}</td>
+        <td>${tBoard}</td>
+        <td>${tAmt.toLocaleString()} tk</td>
+        <td class="no-print">—</td>
+      `;
+      tbody.appendChild(trTot);
+    }
+  }
+
+  function submitEntry() {
+    const date = document.getElementById("inDate").value.trim() || todayStr;
+    const qtyRaw = document.getElementById("inQty").value.trim() || "0";
+    const qty = qtyRaw.toLowerCase().includes("pc") ? qtyRaw : qtyRaw + " pcs";
+    const wood = Number(document.getElementById("inWood").value) || 0;
+    const board = Number(document.getElementById("inBoard").value) || 0;
+    const amount = Number(document.getElementById("inAmount").value) || 0;
+
+    if (wood === 0 && board === 0 && amount === 0) {
+      return alert("অনুগ্রহ করে Wood, Board বা Amount-এর মধ্যে অন্তত একটি দিন।");
+    }
+
+    const empName = editingRowNum
+      ? (allRows.find(r => r.rowNum === editingRowNum)?.employee || getCurrentEmpName())
+      : (currentEmpIndex === 0 ? (employees[0] ? employees[0].name : "Arshad") : getCurrentEmpName());
+
+    const action = editingRowNum ? "edit" : "add";
+    const data = editingRowNum
+      ? { rowNum: editingRowNum, date, employee: empName, qty, wood, board, amount }
+      : { date, employee: empName, qty, wood, board, amount };
+
+    document.getElementById("syncStatus").textContent = "⏳ সেভ হচ্ছে...";
+    postAction({ action, data }).then(() => {
+      document.getElementById("syncStatus").textContent = "🟢 Google Sheet Synced (লাইভ)";
+      resetForm();
+    }).catch(err => alert("সেভ করা যায়নি: " + err.message));
+  }
+
+  function startEdit(rowNum) {
+    const r = allRows.find(x => x.rowNum === rowNum);
+    if (!r) return;
+    editingRowNum = rowNum;
+    document.getElementById("inDate").value = r.date;
+    document.getElementById("inQty").value = r.qty;
+    document.getElementById("inWood").value = r.wood;
+    document.getElementById("inBoard").value = r.board;
+    document.getElementById("inAmount").value = r.amount;
+    document.getElementById("submitBtn").textContent = "✔ Update Entry";
+    window.scrollTo({ top: document.body.scrollHeight / 2, behavior: "smooth" });
+    renderAll();
+  }
+
+  function resetForm() {
+    editingRowNum = null;
+    document.getElementById("inDate").value = todayStr;
+    document.getElementById("inQty").value = "";
+    document.getElementById("inWood").value = "";
+    document.getElementById("inBoard").value = "";
+    document.getElementById("inAmount").value = "";
+    document.getElementById("submitBtn").textContent = "+ Add Entry";
+  }
+
+  function deleteRow(rowNum) {
+    if (!confirm("এই সারিটি মুছে ফেলতে চান?")) return;
+    postAction({ action: "delete", rowNum });
+  }
+
+  function renameEmployee() {
+    const oldName = getCurrentEmpName();
+    const newName = document.getElementById("renameInput").value.trim();
+    if (!newName || newName === oldName) return;
+    postAction({ action: "rename", index: currentEmpIndex, oldName, newName });
+  }
+
+  function clearCurrent() {
+    const isAll = currentEmpIndex === 0;
+    const empName = isAll ? "" : getCurrentEmpName();
+    const msg = isAll ? "সব কর্মচারীর সব হিসাব মুছে ফেলতে চান?" : `${empName}-এর সব হিসাব মুছবেন?`;
+    if (!confirm(msg)) return;
+    postAction({ action: "clear", employee: empName });
+  }
+
+  function exportCSV() {
+    const isAll = currentEmpIndex === 0;
+    const empName = getCurrentEmpName();
+    const filtered = isAll ? allRows : allRows.filter(r => r.employee === empName);
+    let csv = "Date,Employee,Products Quantity,Wood,Board,Amount (tk)\n";
+    filtered.forEach(r => {
+      csv += `"${r.date}","${r.employee}","${r.qty}",${r.wood},${r.board},${r.amount}\n`;
+    });
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = (isAll ? "All_Employees" : empName) + "_ledger.csv";
+    a.click();
+  }
+</script>
+</body>
+</html>
