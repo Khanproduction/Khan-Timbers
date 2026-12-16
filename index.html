@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Atelier Employee Ledger</title>
+<!-- 👇 ব্রাউজারের ট্যাবে যে নাম দেখাবে (চাইলে বদলাতে পারেন) -->
+<title>Khan Timbers - Employee Ledger</title>
 <style>
   * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
   body { margin: 0; padding: 14px; background: #0b111a; color: #e2e8f0; }
@@ -11,14 +12,14 @@
   .card { background: #131c2b; border: 1px solid #233044; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.35); }
   .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
   .title-box { display: flex; align-items: center; gap: 12px; }
-  .logo { width: 44px; height: 44px; background: linear-gradient(135deg,#d97706,#b45309); border-radius: 11px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 20px; color: #fff; flex-shrink: 0; }
-  h1 { margin: 0; font-size: 18px; color: #fff; letter-spacing: 0.3px; }
+  .logo { width: 44px; height: 44px; background: linear-gradient(135deg,#d97706,#b45309); border-radius: 11px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; color: #fff; flex-shrink: 0; letter-spacing: 0.5px; }
+  h1 { margin: 0; font-size: 19px; color: #fff; letter-spacing: 0.3px; }
   .sub { font-size: 12px; color: #94a3b8; margin-top: 3px; }
   .btn { padding: 8px 13px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #e2e8f0; cursor: pointer; font-size: 13px; font-weight: 600; transition: 0.15s; }
   .btn:hover { opacity: 0.9; }
   .btn-orange { background: #d97706; border-color: #d97706; color: #fff; }
   .btn-red { background: #7f1d1d; border-color: #991b1b; color: #fecaca; }
-  .tabs { display: flex; gap: 8px; margin-top: 12px; overflow-x: auto; padding-bottom: 4px; }
+  .tabs { display: flex; gap: 8px; margin-top: 12px; overflow-x: auto; padding-bottom: 6px; }
   .tab { padding: 8px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #cbd5e1; cursor: pointer; font-size: 13px; white-space: nowrap; }
   .tab.active { background: #d97706; color: #fff; border-color: #d97706; font-weight: bold; }
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
@@ -27,7 +28,7 @@
   .stat-val { font-size: 20px; font-weight: bold; margin-top: 6px; color: #f8fafc; }
   .orange-text { color: #f59e0b; }
   .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 8px; margin-top: 10px; }
-  input, select { padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #0b111a; color: #fff; font-size: 13px; width: 100%; }
+  input, select { padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #0b111a; color: #fff; font-size: 13px; width: 100%; color-scheme: dark; }
   table { width: 100%; border-collapse: collapse; margin-top: 10px; }
   th, td { padding: 10px 8px; text-align: center; border-bottom: 1px dashed #233044; font-size: 13px; }
   th { background: #172233; color: #cbd5e1; }
@@ -51,8 +52,10 @@
 <!-- PIN লক স্ক্রিন -->
 <div class="pin-overlay no-print" id="pinOverlay">
   <div class="pin-box">
-    <div class="logo" style="margin: 0 auto 10px;">ণ</div>
-    <h2 style="margin:0; color:#fff;">Atelier Ledger</h2>
+    <!-- 👇 PIN স্ক্রিনের লোগো -->
+    <div class="logo" style="margin: 0 auto 10px;">KT</div>
+    <!-- 👇 PIN স্ক্রিনের নাম -->
+    <h2 style="margin:0; color:#fff;">Khan Timbers</h2>
     <div class="sub">প্রবেশ করতে ৪-ডিজিটের PIN দিন (ডিফল্ট: 1234)</div>
     <input type="password" id="pinInput" maxlength="4" placeholder="••••" />
     <button class="btn btn-orange" style="width:100%;" onclick="checkPin()">আনলক করুন</button>
@@ -64,10 +67,13 @@
   <div class="card">
     <div class="header">
       <div class="title-box">
-        <div class="logo">ণ</div>
+        <!-- 👇 উপরের লোগো (এখানে KT এর বদলে আপনার পছন্দের ১-২ অক্ষর লিখুন) -->
+        <div class="logo">KT</div>
         <div>
-          <h1>Atelier Employee Ledger</h1>
-          <div class="sub">দোকানের কাজের দিনলিপি খাতা — Date, Products Quantity, Wood, Board, Amount (tk)</div>
+          <!-- 👇 উপরের মূল টাইটেল -->
+          <h1>Khan Timbers</h1>
+          <!-- 👇 সাব-টাইটেল -->
+          <div class="sub">কর্মচারী হিসাব খাতা — Date, Products Quantity, Wood, Board, Amount (tk)</div>
         </div>
       </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap;" class="no-print">
@@ -113,12 +119,17 @@
   <div class="card no-print">
     <div style="color:#f59e0b; font-weight:bold; margin-bottom:6px;" id="formTitle">নতুন হিসাব এন্ট্রি করুন</div>
     <div class="form-row">
-      <input type="text" id="inDate" placeholder="Date (16/12/2026)" />
+      <!-- 👇 ক্যালেন্ডার সহ অটো আজকের তারিখ -->
+      <input type="date" id="inDate" title="তারিখ নির্বাচন করুন" />
       <input type="text" id="inQty" placeholder="Products Quantity (2)" />
       <input type="number" id="inWood" placeholder="Wood (5)" />
       <input type="number" id="inBoard" placeholder="Board (3)" />
       <input type="number" id="inAmount" placeholder="Amount tk (5500)" />
       <button class="btn btn-orange" id="submitBtn" onclick="submitEntry()">+ Add Entry</button>
+    </div>
+    <div id="allEmpSelectBox" style="margin-top:8px; display:none;">
+      <label class="sub">যে কর্মচারীর হিসাবে যোগ করবেন:</label>
+      <select id="allEmpSelect" style="max-width:220px; margin-top:4px;"></select>
     </div>
   </div>
 
@@ -150,7 +161,7 @@
 </div>
 
 <script>
-  // 👇 আপনার Google Apps Script Web App URL এখানে বসানো হয়েছে
+  // 👇 আপনার Google Apps Script URL (এটি বদলাবেন না)
   const GAS_URL = "https://script.google.com/macros/s/AKfycbwVVIUVFJVyoF4Ci9lgYQVhuRy1NagEEPp9uX-ueQXL4Nr15c25IwgZPyYCIBPTZE8sTA/exec";
 
   let currentEmpIndex = 1;
@@ -158,9 +169,26 @@
   let allRows = [];
   let editingRowNum = null;
 
-  const today = new Date();
-  const todayStr = `${String(today.getDate()).padStart(2,'0')}/${String(today.getMonth()+1).padStart(2,'0')}/${today.getFullYear()}`;
-  document.getElementById("inDate").value = todayStr;
+  // আজকের তারিখ YYYY-MM-DD ফরম্যাটে (calendar input-এর জন্য)
+  const todayIso = new Date().toLocaleDateString('en-CA');
+  document.getElementById("inDate").value = todayIso;
+
+  // YYYY-MM-DD -> DD/MM/YYYY
+  function isoToDdMmYyyy(iso) {
+    if (!iso) return "";
+    const p = String(iso).split("-");
+    if (p.length === 3) return `${p[2]}/${p[1]}/${p[0]}`;
+    return iso;
+  }
+
+  // DD/MM/YYYY -> YYYY-MM-DD
+  function ddMmYyyyToIso(d) {
+    if (!d) return "";
+    const p = String(d).split("/");
+    if (p.length === 3) return `${p[2]}-${p[1].padStart(2,'0')}-${p[0].padStart(2,'0')}`;
+    if (/^\d{4}-\d{2}-\d{2}/.test(d)) return d.slice(0,10);
+    return "";
+  }
 
   function checkPin() {
     const savedPin = localStorage.getItem("atelier_pin") || "1234";
@@ -173,13 +201,23 @@
     }
   }
 
+  function sortEmployeesAlphabetically() {
+    employees.sort((a, b) =>
+      String(a.name).localeCompare(String(b.name), 'bn', { sensitivity: 'base' })
+    );
+  }
+
   function loadData() {
     document.getElementById("syncStatus").textContent = "⏳ Google Sheet থেকে লোড হচ্ছে...";
     fetch(GAS_URL + "?t=" + Date.now())
       .then(res => res.json())
       .then(data => {
         employees = data.employees || [];
+        sortEmployeesAlphabetically();
         allRows = data.rows || [];
+        if (employees.length && !employees.some(e => e.index === currentEmpIndex)) {
+          currentEmpIndex = employees[0].index;
+        }
         document.getElementById("syncStatus").textContent = "🟢 Google Sheet Synced (লাইভ)";
         renderAll();
       })
@@ -196,6 +234,7 @@
     .then(res => res.json())
     .then(data => {
       employees = data.employees || [];
+      sortEmployeesAlphabetically();
       allRows = data.rows || [];
       renderAll();
     });
@@ -203,7 +242,7 @@
 
   function getCurrentEmpName() {
     const emp = employees.find(e => e.index === currentEmpIndex);
-    return emp ? emp.name : "";
+    return emp ? emp.name : (employees[0] ? employees[0].name : "");
   }
 
   function parseQty(q) {
@@ -225,14 +264,35 @@
       const btn = document.createElement("button");
       btn.className = "tab" + (currentEmpIndex === emp.index ? " active" : "");
       const cnt = allRows.filter(r => r.employee === emp.name).length;
-      btn.textContent = `${emp.index}. ${emp.name} (${cnt})`;
+      btn.textContent = `${emp.name} (${cnt})`;
       btn.onclick = () => { currentEmpIndex = emp.index; resetForm(); renderAll(); };
       box.appendChild(btn);
     });
   }
 
+  function renderAllEmpDropdown() {
+    const box = document.getElementById("allEmpSelectBox");
+    const sel = document.getElementById("allEmpSelect");
+    if (currentEmpIndex !== 0) {
+      box.style.display = "none";
+      return;
+    }
+    box.style.display = "block";
+    const prev = sel.value;
+    sel.innerHTML = "";
+    employees.forEach(emp => {
+      const opt = document.createElement("option");
+      opt.value = emp.name;
+      opt.textContent = emp.name;
+      sel.appendChild(opt);
+    });
+    if (prev && employees.some(e => e.name === prev)) sel.value = prev;
+  }
+
   function renderAll() {
     renderTabs();
+    renderAllEmpDropdown();
+
     const isAll = currentEmpIndex === 0;
     const empName = getCurrentEmpName();
 
@@ -255,7 +315,7 @@
 
     if (monthVal) {
       filtered = filtered.filter(r => {
-        const parts = r.date.split("/");
+        const parts = String(r.date).split("/");
         if (parts.length === 3) {
           const ym = `${parts[2]}-${parts[1].padStart(2,'0')}`;
           return ym === monthVal;
@@ -318,7 +378,8 @@
   }
 
   function submitEntry() {
-    const date = document.getElementById("inDate").value.trim() || todayStr;
+    const iso = document.getElementById("inDate").value || todayIso;
+    const date = isoToDdMmYyyy(iso);
     const qtyRaw = document.getElementById("inQty").value.trim() || "0";
     const qty = qtyRaw.toLowerCase().includes("pc") ? qtyRaw : qtyRaw + " pcs";
     const wood = Number(document.getElementById("inWood").value) || 0;
@@ -329,9 +390,14 @@
       return alert("অনুগ্রহ করে Wood, Board বা Amount-এর মধ্যে অন্তত একটি দিন।");
     }
 
-    const empName = editingRowNum
-      ? (allRows.find(r => r.rowNum === editingRowNum)?.employee || getCurrentEmpName())
-      : (currentEmpIndex === 0 ? (employees[0] ? employees[0].name : "Arshad") : getCurrentEmpName());
+    let empName;
+    if (editingRowNum) {
+      empName = allRows.find(r => r.rowNum === editingRowNum)?.employee || getCurrentEmpName();
+    } else if (currentEmpIndex === 0) {
+      empName = document.getElementById("allEmpSelect").value || getCurrentEmpName();
+    } else {
+      empName = getCurrentEmpName();
+    }
 
     const action = editingRowNum ? "edit" : "add";
     const data = editingRowNum
@@ -349,7 +415,7 @@
     const r = allRows.find(x => x.rowNum === rowNum);
     if (!r) return;
     editingRowNum = rowNum;
-    document.getElementById("inDate").value = r.date;
+    document.getElementById("inDate").value = ddMmYyyyToIso(r.date);
     document.getElementById("inQty").value = r.qty;
     document.getElementById("inWood").value = r.wood;
     document.getElementById("inBoard").value = r.board;
@@ -361,7 +427,7 @@
 
   function resetForm() {
     editingRowNum = null;
-    document.getElementById("inDate").value = todayStr;
+    document.getElementById("inDate").value = todayIso;
     document.getElementById("inQty").value = "";
     document.getElementById("inWood").value = "";
     document.getElementById("inBoard").value = "";
