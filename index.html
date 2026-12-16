@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<!-- 👇 ব্রাউজারের ট্যাবে যে নাম দেখাবে (চাইলে বদলাতে পারেন) -->
 <title>Khan Timbers - Employee Ledger</title>
 <style>
   * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
@@ -52,9 +51,7 @@
 <!-- PIN লক স্ক্রিন -->
 <div class="pin-overlay no-print" id="pinOverlay">
   <div class="pin-box">
-    <!-- 👇 PIN স্ক্রিনের লোগো -->
     <div class="logo" style="margin: 0 auto 10px;">KT</div>
-    <!-- 👇 PIN স্ক্রিনের নাম -->
     <h2 style="margin:0; color:#fff;">Khan Timbers</h2>
     <div class="sub">প্রবেশ করতে ৪-ডিজিটের PIN দিন</div>
     <input type="password" id="pinInput" maxlength="4" placeholder="••••" />
@@ -62,16 +59,14 @@
     <div id="pinErr" style="color:#f87171; font-size:12px; margin-top:8px;"></div>
   </div>
 </div>
+
 <div class="wrap">
   <div class="card">
     <div class="header">
       <div class="title-box">
-        <!-- 👇 উপরের লোগো (এখানে KT এর বদলে আপনার পছন্দের ১-২ অক্ষর লিখুন) -->
         <div class="logo">KT</div>
         <div>
-          <!-- 👇 উপরের মূল টাইটেল -->
           <h1>Khan Timbers</h1>
-          <!-- 👇 সাব-টাইটেল -->
           <div class="sub">কর্মচারী হিসাব খাতা — Date, Products Quantity, Wood, Board, Amount (tk)</div>
         </div>
       </div>
@@ -118,7 +113,6 @@
   <div class="card no-print">
     <div style="color:#f59e0b; font-weight:bold; margin-bottom:6px;" id="formTitle">নতুন হিসাব এন্ট্রি করুন</div>
     <div class="form-row">
-      <!-- 👇 ক্যালেন্ডার সহ অটো আজকের তারিখ -->
       <input type="date" id="inDate" title="তারিখ নির্বাচন করুন" />
       <input type="text" id="inQty" placeholder="Products Quantity (2)" />
       <input type="number" id="inWood" placeholder="Wood (5)" />
@@ -160,15 +154,19 @@
 </div>
 
 <script>
-  // 👇 আপনার Google Apps Script URL (এটি বদলাবেন না)
+  // আপনার Google Apps Script Web App URL
   const GAS_URL = "https://script.google.com/macros/s/AKfycbwVVIUVFJVyoF4Ci9lgYQVhuRy1NagEEPp9uX-ueQXL4Nr15c25IwgZPyYCIBPTZE8sTA/exec";
+
+  // নতুন PIN সেটআপ (ডিফল্ট PIN: 3535)
+  const PIN_STORAGE_KEY = "khan_timbers_pin_v1";
+  const DEFAULT_PIN = "3535";
 
   let currentEmpIndex = 1;
   let employees = [];
   let allRows = [];
   let editingRowNum = null;
 
-  // আজকের তারিখ YYYY-MM-DD ফরম্যাটে (calendar input-এর জন্য)
+  // আজকের তারিখ YYYY-MM-DD ফরম্যাটে
   const todayIso = new Date().toLocaleDateString('en-CA');
   document.getElementById("inDate").value = todayIso;
 
@@ -180,17 +178,29 @@
     return iso;
   }
 
-  // DD/MM/YYYY -> YYYY-MM-DD
-  function ddMmYyyyToIso(d) {
+  // যেকোনো তারিখ ফরম্যাট -> YYYY-MM-DD
+  function toIsoDate(d) {
     if (!d) return "";
-    const p = String(d).split("/");
+    const s = String(d).trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+    const p = s.split("/");
     if (p.length === 3) return `${p[2]}-${p[1].padStart(2,'0')}-${p[0].padStart(2,'0')}`;
-    if (/^\d{4}-\d{2}-\d{2}/.test(d)) return d.slice(0,10);
+    const parsed = new Date(s);
+    if (!isNaN(parsed.getTime())) return parsed.toLocaleDateString('en-CA');
     return "";
   }
 
+  // যেকোনো তারিখ -> DD/MM/YYYY (টেবিলে দেখানোর জন্য)
+  function formatDisplayDate(val) {
+    if (!val) return "";
+    const s = String(val).trim();
+    if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) return s;
+    const iso = toIsoDate(s);
+    return iso ? isoToDdMmYyyy(iso) : s;
+  }
+
   function checkPin() {
-    const savedPin = localStorage.getItem("atelier_pin") || "1234";
+    const savedPin = localStorage.getItem(PIN_STORAGE_KEY) || DEFAULT_PIN;
     const val = document.getElementById("pinInput").value.trim();
     if (val === savedPin) {
       document.getElementById("pinOverlay").style.display = "none";
@@ -202,7 +212,7 @@
 
   function sortEmployeesAlphabetically() {
     employees.sort((a, b) =>
-      String(a.name).localeCompare(String(b.name), 'bn', { sensitivity: 'base' })
+      String(a.name).localeCompare(String(b.name), 'en', { sensitivity: 'base' })
     );
   }
 
@@ -314,7 +324,8 @@
 
     if (monthVal) {
       filtered = filtered.filter(r => {
-        const parts = String(r.date).split("/");
+        const disp = formatDisplayDate(r.date);
+        const parts = disp.split("/");
         if (parts.length === 3) {
           const ym = `${parts[2]}-${parts[1].padStart(2,'0')}`;
           return ym === monthVal;
@@ -347,7 +358,7 @@
       filtered.forEach(r => {
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td>${r.date}</td>
+          <td>${formatDisplayDate(r.date)}</td>
           <td>${r.employee}</td>
           <td>${r.qty}</td>
           <td>${r.wood}</td>
@@ -414,7 +425,7 @@
     const r = allRows.find(x => x.rowNum === rowNum);
     if (!r) return;
     editingRowNum = rowNum;
-    document.getElementById("inDate").value = ddMmYyyyToIso(r.date);
+    document.getElementById("inDate").value = toIsoDate(r.date);
     document.getElementById("inQty").value = r.qty;
     document.getElementById("inWood").value = r.wood;
     document.getElementById("inBoard").value = r.board;
@@ -460,7 +471,7 @@
     const filtered = isAll ? allRows : allRows.filter(r => r.employee === empName);
     let csv = "Date,Employee,Products Quantity,Wood,Board,Amount (tk)\n";
     filtered.forEach(r => {
-      csv += `"${r.date}","${r.employee}","${r.qty}",${r.wood},${r.board},${r.amount}\n`;
+      csv += `"${formatDisplayDate(r.date)}","${r.employee}","${r.qty}",${r.wood},${r.board},${r.amount}\n`;
     });
     const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
